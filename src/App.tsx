@@ -1,4 +1,4 @@
-import { Reducer, useReducer, useRef } from 'react';
+import { Reducer, useReducer, useRef, useEffect } from 'react';
 
 import { PianoKeysAction, pianoKeysReducer } from './state/PianoKeysReducer';
 import { useSettings } from './state/useSettings';
@@ -25,6 +25,24 @@ function App() {
     /** 🔧 The current settings. Changes are persisted to local storage. */
     const { settings, updateSetting } = useSettings();
     
+    // Ensure the AudioContext will be resumed on the first user gesture.
+    // Use dynamic import here to avoid any runtime errors during module
+    // evaluation causing the entire app to fail (white screen).
+    useEffect(() => {
+        let mounted = true;
+        (async () => {
+            try {
+                const mod = await import('./audio/initAudio');
+                if (mounted && mod && typeof mod.default === 'function')
+                    mod.default();
+            } catch (err) {
+                // Don't let audio helper errors block the app
+                console.warn('Failed to initialize audio resume helper', err);
+            }
+        })();
+        return () => { mounted = false };
+    }, []);
+    
     /** 👀 A reference to the piano display HTML element. */
     const pianoElementRef = useRef<HTMLDivElement | null>(null);
 
@@ -46,10 +64,6 @@ function App() {
         <div className="app-view">
             <header className="header">
                 <div className="header-title">The Virtual Keyboard</div>
-                <a className="github-link" href="https://github.com/fa-sharp/virtual-keyboard-display"
-                    target="_blank" rel="noreferrer">
-                    <img src={githubLogo} alt="Link to GitHub repository" />
-                </a>
             </header>
             <Sidebar
                 settings={settings}

@@ -46,7 +46,7 @@ const useLocalStorage = <T>(key: string, initialValue: T) => {
     const updateSetting = useCallback(<K extends keyof T>(setting: K, newValue: T[K]) => {
         try {
             setSettings(prevSettings => {
-                if (prevSettings[setting] === undefined) throw new TypeError(`No such setting: '${setting}'`)
+                if (prevSettings[setting] === undefined) throw new TypeError(`No such setting: '${String(setting)}'`)
 
                 const newSettings = { ...prevSettings, [setting]: newValue };
                 if (canAccessStorage)
